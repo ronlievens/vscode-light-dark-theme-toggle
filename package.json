@@ -1,0 +1,39 @@
+{
+  "name": "light-dark-theme-toggle",
+  "displayName": "Light/Dark Theme Toggle",
+  "description": "Quickly switch between configured light and dark themes.",
+  "version": "1.0.0",
+  "publisher": "ronlievens",
+  "icon": "media/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ronlievens/vscode-light-dark-theme-toggle.git"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Themes"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "themeSwitcher.toggle",
+        "title": "Theme Switcher: Switch Theme"
+      }
+    ]
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "vscode:prepublish": "npm run compile"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.7.3"
+  }
+}
