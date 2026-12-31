@@ -1,0 +1,46 @@
+# Light/Dark Theme Toggle
+
+VS Code extension ronlievens.light-dark-theme-toggle, manifest version 1.0.1, engine ^1.85.0. One status bar item invokes one command to change the global color theme by name.
+
+## Architecture & Data Flow
+
+1. package.json declares onStartupFinished and loads ./dist/extension.js. activate creates a StatusBarAlignment.Right item with priority Number.MIN_SAFE_INTEGER, text `$(color-mode)` and command `themeSwitcher.toggle`.
+2. updateTooltip reads workbench.colorTheme and sets `Switch Theme (Current: <name>)`, substituting Unknown for null or undefined. Activation initializes the tooltip before showing the item.
+3. Each command invocation reads the two preferences and the current name from vscode.workspace.getConfiguration('workbench'). The exact decision is `currentTheme === darkTheme ? lightTheme : darkTheme`. A third theme or an absent name selects dark. Identical preferences always select the same name.
+4. The handler awaits workbench.update('colorTheme', targetTheme, vscode.ConfigurationTarget.Global) and refreshes the tooltip.
+5. vscode.workspace.onDidChangeConfiguration refreshes the tooltip when affectsConfiguration('workbench.colorTheme') is true. Preference changes are read on the next invocation. There is no vscode.window.onDidChangeActiveColorTheme listener and no handling of window.autoDetectColorScheme.
+6. context.subscriptions owns the item, command registration and configuration listener for disposal. No quick pick, label setting or alternate icon is implemented.
+
+## Repository Map
+
+- src/extension.ts — activation, item creation, tooltip, switch handler and configuration listener.
+- scripts/ — absent. npm scripts are inline in package.json.
+- media/icon.png — 128 × 128 extension icon referenced by package.json.
+- media/icon.svg — vector artwork with a gradient frame and the Microsoft color-mode glyph.
+- images/screenshots/dark-idle.png — Dark Modern status bar icon.
+- images/screenshots/dark-hover.png — Dark Modern hover and current name.
+- images/screenshots/light-idle.png — Light Modern status bar icon.
+- images/screenshots/light-hover.png — Light Modern hover and current name.
+- images/screenshots/unknown-hover.png — nullish name fallback on a dark surface.
+
+The PNG previews are 2× resvg renders using the tooltip from src/extension.ts, the glyph path from media/icon.svg and installed VS Code theme colors.
+
+## Configuration & Commands
+
+- contributes.configuration.properties is absent. No extension-defined settings, enums or defaults.
+- contributes.commands[0].command = themeSwitcher.toggle
+- contributes.commands[0].title = Theme Switcher: Switch Theme
+- contributes.keybindings is absent. No default shortcut.
+- workbench.colorTheme — native string, read from the effective configuration and written globally. No read fallback.
+- workbench.preferredLightColorTheme — native string, read fallback `Light Modern`.
+- workbench.preferredDarkColorTheme — native string, read fallback `Dark Modern`.
+- window.autoDetectColorScheme — native boolean, untouched. No extension default.
+
+## Build & Packaging Pipeline
+
+- npm ci installs dependencies from package-lock.json.
+- npm run compile executes `tsc -p ./` using tsconfig.json to produce dist/extension.js.
+- npm run watch executes `tsc -watch -p ./` for incremental builds.
+- npm run vscode:prepublish executes `npm run compile`.
+- npx @vscode/vsce package invokes the prepublish hook and produces light-dark-theme-toggle-1.0.1.vsix for this manifest.
+- .vscodeignore contains one rule, `images/screenshots/**`. README.md uses repository-relative paths for those images.

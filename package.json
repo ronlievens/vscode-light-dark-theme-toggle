@@ -2,7 +2,7 @@
   "name": "light-dark-theme-toggle",
   "displayName": "Light/Dark Theme Toggle",
   "description": "Quickly switch between configured light and dark themes.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "publisher": "ronlievens",
   "icon": "media/icon.png",
   "repository": {
@@ -30,10 +30,15 @@
   "scripts": {
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
-    "vscode:prepublish": "npm run compile"
+    "vscode:prepublish": "npm run typecheck && npm run bundle",
+    "test": "node --test scripts/extension.test.cjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit --noUnusedLocals --noUnusedParameters --noImplicitReturns --noFallthroughCasesInSwitch && node --check scripts/extension.test.cjs",
+    "bundle": "esbuild src/extension.ts --bundle --external:vscode --platform=node --target=es2022 --tree-shaking=true --minify --outfile=dist/extension.js"
   },
   "devDependencies": {
     "@types/vscode": "^1.85.0",
+    "esbuild": "^0.28.2",
     "typescript": "^5.7.3"
   }
 }

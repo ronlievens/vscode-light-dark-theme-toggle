@@ -1,53 +1,80 @@
 # Light/Dark Theme Toggle
 
-Light/Dark Theme Toggle adds a status bar button to quickly switch between the preferred light and dark themes configured in Visual Studio Code.
+Click the half-filled circle on the right of the VS Code status bar to switch between your preferred light and dark themes. Hover over the icon to see the current theme name.
 
-## Usage
+![Status bar with the Dark Modern tooltip](images/screenshots/dark-hover.png)
 
-Select the contrast icon at the right side of the status bar, or run **Theme Switcher: Switch Theme** from the Command Palette.
+## 1. Installation & quick start
 
-When the current theme matches the configured dark theme, the command switches to the light theme. Otherwise, it switches to the dark theme. The selected theme is saved to the global `workbench.colorTheme` setting.
+Use VS Code 1.85.0 or later in the 1.x series.
+Install from:
+- [VisualStudio Marketplace](https://marketplace.visualstudio.com/items?itemName=ronlievens.light-dark-theme-toggle)
+- [Open VSX Registry](https://open-vsx.org/extension/ronlievens/light-dark-theme-toggle)
 
-To use a keyboard shortcut, assign one to **Theme Switcher: Switch Theme** in **File > Preferences > Keyboard Shortcuts** (**Code > Settings > Keyboard Shortcuts** on macOS).
+Or run commands:
+```sh
+code --install-extension ronlievens.light-dark-theme-toggle
+```
 
-## Settings
+For a local VSIX, supply its path. For example, after building this checkout, run
 
-The extension reads VS Code's built-in preferred theme settings:
+```sh
+code --install-extension ./light-dark-theme-toggle-1.0.1.vsix
+```
 
-* `workbench.preferredLightColorTheme` is used when switching from the preferred dark theme. It defaults to `Light Modern`.
-* `workbench.preferredDarkColorTheme` is used in all other cases. It defaults to `Dark Modern`.
+Open User Settings, search for each preferred theme setting below and choose an installed theme. Alternatively, merge these entries into your user settings JSON.
 
-Configure them in VS Code Settings or in `settings.json`. These are the same settings VS Code uses for automatic theme switching based on the operating system's color scheme.
+```json
+{
+  "workbench.preferredLightColorTheme": "Light Modern",
+  "workbench.preferredDarkColorTheme": "Dark Modern"
+}
+```
 
-## Requirements
+Choose two different names so each click produces a visible change.
 
-* Visual Studio Code 1.85 or later
-* Node.js and npm to build the extension
+## 2. Status bar behavior & states
 
-## Build
+The icon stays the same. A click and the command both compare the current theme name with the preferred dark name **exactly**. For example, a different dark theme switches to your preferred dark theme first.
 
-Run these commands from the repository root:
+| Current setting | Icon | Hover tooltip | Click or command selects |
+| --- | --- | --- | --- |
+| Preferred light, distinct from dark | ![Light icon](images/screenshots/light-idle.png) | ![Switch Theme (Current: Light Modern)](images/screenshots/light-hover.png) | Preferred dark |
+| Preferred dark | ![Dark icon](images/screenshots/dark-idle.png) | ![Switch Theme (Current: Dark Modern)](images/screenshots/dark-hover.png) | Preferred light |
+| Any other name | `$(color-mode)` | `Switch Theme (Current: <name>)` | Preferred dark |
+| Missing or null | `$(color-mode)` | ![Switch Theme (Current: Unknown)](images/screenshots/unknown-hover.png) | Preferred dark |
+
+The 2× previews use the extension’s tooltip text and color-mode glyph on VS Code Modern theme surfaces. There is no theme picker or custom label.
+
+## 3. Configuration reference
+
+The manifest contributes no extension settings. All four settings below belong to [VS Code](https://code.visualstudio.com/docs/configure/themes). The fallback column shows what the extension supplies when a value is unavailable. VS Code may already provide a default.
+
+| Key | Type | Extension fallback | Description |
+| --- | --- | --- | --- |
+| `workbench.colorTheme` | string | None | Current name used for comparison and hover text. Switching writes the global user setting. |
+| `workbench.preferredLightColorTheme` | string | `Light Modern` | Target when the current name matches the preferred dark name. |
+| `workbench.preferredDarkColorTheme` | string | `Dark Modern` | Comparison name and target for every other current value. |
+| `window.autoDetectColorScheme` | boolean | None | VS Code can follow the system color scheme. The extension neither reads nor changes this setting. |
+
+## 4. Commands & keybindings
+
+| Command ID | Command Palette title | Default shortcut | Behavior |
+| --- | --- | --- | --- |
+| `themeSwitcher.toggle` | Theme Switcher: Switch Theme | None | Selects the target described above and refreshes the tooltip. |
+
+To assign a shortcut, open Keyboard Shortcuts and search for `themeSwitcher.toggle`.
+
+## 5. Building from source
+
+Run these commands from the repository root with Node.js and npm installed.
 
 ```sh
 npm ci
-npm run vscode:prepublish
-```
-
-## Install locally
-
-Package the extension as a VSIX and install it in your default VS Code profile:
-
-```sh
+npm run compile
 npx @vscode/vsce package
-code --install-extension light-dark-theme-toggle-1.0.0.vsix --force
 ```
 
-To install it in a named profile, add `--profile "Profile name"` to the install command. If the `code` command is not available in your terminal, run **Shell Command: Install 'code' command in PATH** from the Command Palette, then restart the terminal.
+Use `npm run watch` for incremental compilation during development. Packaging runs `npm run vscode:prepublish`, which calls `npm run compile` again. The screenshot files stay outside the VSIX.
 
-## License
-
-This project is distributed under the [MIT License](./LICENSE).
-
-## About
-
-Light/Dark Theme Toggle provides a lightweight way to switch between two themes using the standard VS Code theme setting.
+[MIT license](LICENSE)
